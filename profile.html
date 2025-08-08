@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-content">
+            <span class="header-title" style="margin-left: -120px; font-family: Arial, Helvetica, sans-serif, sans-serif;"><b>Taskish</b>
+            </span>
+            <a href="../To-Do_List/login.html" class="login-btn">Login</a>
+        </div>
+    </header>
+    <div class="container">
+        <div class="side-menu">
+            <button id="profileBtn">Profile</button>
+            <button id="homeBtn">Home</button>
+            <button id="calendarBtn" onclick="window.location.href='calendar.html'">Calendar</button>
+            <button id="historyBtn">Task History</button>
+        </div>
+        <div class="main-content">
+            <div class="profile-center">
+                <div class="profile-card">
+                    <h2>Profile</h2>
+                    <div class="profile-info">
+                        <div class="info-item">
+                            <span class="info-label">Name:</span> <span id="profileName">John Doe</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Email:</span> <span id="profileEmail">john@example.com</span>
+                        </div>
+                        <div class="info-item" id="profilePhone" style="display:none;">
+                            <span class="info-label">Phone:</span> <span id="profilePhoneValue"></span>
+                        </div>
+                        <div class="info-item" id="profileYear" style="display:none;">
+                            <span class="info-label">College Year:</span> <span id="profileYearValue"></span>
+                        </div>
+                        <div class="info-item" id="profileBranch" style="display:none;">
+                            <span class="info-label">Branch:</span> <span id="profileBranchValue"></span>
+                        </div>
+                    </div>
+                    <button id="createProfileBtn">Create Profile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Profile Modal -->
+    <div class="modal-bg" id="modalBg">
+        <div class="modal">
+            <button class="modal-close" id="closeModalBtn">&times;</button>
+            <h3>Create Profile</h3>
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="Enter phone number">
+            <label for="year">College Year</label>
+            <input type="text" id="year" placeholder="e.g. 2nd Year">
+            <label for="branch">Branch</label>
+            <input type="text" id="branch" placeholder="e.g. CSE">
+            <button id="saveProfileBtn">Save</button>
+        </div>
+    </div>
+
+    <script>
+        // Load and display profile information
+        window.onload = function() {
+            loadProfileInfo();
+        };
+
+        function loadProfileInfo() {
+            var user = JSON.parse(localStorage.getItem('todo_loggedin'));
+            if (user) {
+                document.getElementById('profileName').textContent = user.name || 'Not set';
+                document.getElementById('profileEmail').textContent = user.email || 'Not set';
+                
+                // Display additional profile info if available
+                if (user.phone) {
+                    document.getElementById('profilePhoneValue').textContent = user.phone;
+                    document.getElementById('profilePhone').style.display = 'block';
+                }
+                if (user.year) {
+                    document.getElementById('profileYearValue').textContent = user.year;
+                    document.getElementById('profileYear').style.display = 'block';
+                }
+                if (user.branch) {
+                    document.getElementById('profileBranchValue').textContent = user.branch;
+                    document.getElementById('profileBranch').style.display = 'block';
+                }
+            }
+        }
+
+        // Create Profile button - open modal
+        document.getElementById('createProfileBtn').onclick = function() {
+            document.getElementById('modalBg').style.display = 'flex';
+        };
+
+        // Close modal button
+        document.getElementById('closeModalBtn').onclick = function() {
+            document.getElementById('modalBg').style.display = 'none';
+        };
+
+        // Close modal when clicking outside
+        document.getElementById('modalBg').onclick = function(e) {
+            if (e.target === this) {
+                this.style.display = 'none';
+            }
+        };
+
+        // Save Profile button
+        document.getElementById('saveProfileBtn').onclick = function() {
+            var phone = document.getElementById('phone').value.trim();
+            var year = document.getElementById('year').value.trim();
+            var branch = document.getElementById('branch').value.trim();
+
+            // Get current user data
+            var user = JSON.parse(localStorage.getItem('todo_loggedin'));
+            if (user) {
+                // Update user object with new profile data
+                user.phone = phone;
+                user.year = year;
+                user.branch = branch;
+
+                // Save updated user data
+                localStorage.setItem('todo_loggedin', JSON.stringify(user));
+
+                // Also update in the users array
+                var users = JSON.parse(localStorage.getItem('todo_users') || '[]');
+                var userIndex = users.findIndex(u => u.email === user.email);
+                if (userIndex !== -1) {
+                    users[userIndex] = user;
+                    localStorage.setItem('todo_users', JSON.stringify(users));
+                }
+
+                // Refresh the profile display
+                loadProfileInfo();
+
+                // Clear form fields
+                document.getElementById('phone').value = '';
+                document.getElementById('year').value = '';
+                document.getElementById('branch').value = '';
+
+                // Close modal
+                document.getElementById('modalBg').style.display = 'none';
+            }
+        };
+
+        // Navigation functionality for sidebar buttons
+        document.getElementById('homeBtn').onclick = function() {
+            window.location.href = 'index.html';
+        };
+        document.getElementById('profileBtn').onclick = function() {
+            window.location.href = 'profile.html';
+        };
+        document.getElementById('calendarBtn').onclick = function() {
+            window.location.href = 'calendar.html';
+        };
+        document.getElementById('historyBtn').onclick = function() {
+            window.location.href = 'task-history.html';
+        };
+    </script>
+    <script src="auth.js"></script>
+</body>
+</html>
